@@ -1,0 +1,75 @@
+stages:
+  prepare:
+    cmd: python src/prepare.py
+    deps:
+      - src/prepare.py
+      - src/utils.py
+      - data/raw
+    params:
+      - seed
+      - prepare
+    outs:
+      - data/processed
+      - data/splits/split.csv
+      - data/splits/label_map.json
+      - data/splits/class_counts.json
+      - data/splits/split_summary.json
+
+  transform:
+    cmd: python src/transform.py
+    deps:
+      - src/transform.py
+      - src/utils.py
+      - data/processed
+      - data/splits/split.csv
+      - data/splits/label_map.json
+    params:
+      - seed
+      - transform
+      - train.family
+    outs:
+      - artifacts/features
+      - artifacts/train_dataset
+
+  train:
+    cmd: python src/train.py
+    deps:
+      - src/train.py
+      - src/utils.py
+      - artifacts/features
+      - artifacts/train_dataset
+      - data/splits/split.csv
+      - data/splits/label_map.json
+    params:
+      - seed
+      - train
+    outs:
+      - models/model
+    metrics:
+      - reports/train_metrics.json
+    plots:
+      - reports/history.csv:
+          x: epoch
+          y: val_macro_f1
+
+  evaluate:
+    cmd: python src/evaluate.py
+    deps:
+      - src/evaluate.py
+      - src/utils.py
+      - models/model
+      - artifacts/features
+      - artifacts/train_dataset
+      - data/splits/split.csv
+      - data/splits/label_map.json
+    params:
+      - evaluate
+      - train.family
+      - train.transfer.tta_enable
+      - train.transfer.tta_copies
+    metrics:
+      - reports/metrics.json
+    plots:
+      - reports/per_class_f1.csv:
+          x: class_name
+          y: f1

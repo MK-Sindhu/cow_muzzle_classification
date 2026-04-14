@@ -1,0 +1,97 @@
+seed: 42
+
+prepare:
+  image_size: 224
+  min_images_per_class: 3
+  color_mode: "rgb" # "grayscale" | "rgb" 
+  processed_version: "v3" # "v1" | "v2" | "v3"
+  center_crop_ratio: 0.85
+  exclude_classes:
+    - "Cattle photos"
+    # - "Jersey Cross"
+    - "Merithan Cross"
+    - "Ongloe Cross"
+    - "Sindhi Cross"
+    - "Tharparkar"
+    # - "Vechur"
+  offline_aug:
+    enable: true
+    min_train_per_class: 100
+    rotation: 10
+    brightness: 0.15
+    contrast: 0.15
+    scale_min: 0.85
+    translate: 0.06
+    gaussian_noise_std: 0.01
+
+transform:
+  family: "transfer" # "traditional" | "mlp" | "transfer" 
+  hog:
+    orientations: 9
+    pixels_per_cell: 8
+    cells_per_block: 2
+  lbp:
+    radius: 2
+    n_points: 16
+  augmentation:
+    enable: false
+
+train:
+  family: "transfer" # "traditional" | "mlp" | "transfer"
+  traditional:
+    model: "svm"
+    C: 10.0
+    kernel: "rbf"
+    gamma: "scale"
+  mlp:
+    hidden_dims: [512, 128]
+    dropout: 0.3
+    lr: 0.001
+    batch_size: 32
+    epochs: 30
+  transfer:
+    method: "ensemble"              # "single" | "ensemble"
+    ensemble_backbones:
+      - backbone: "resnet50"
+        freeze_backbone_epochs: 3
+        unfreeze_mode: "partial"
+        lr_head: 0.0005
+        lr_finetune: 0.0005
+        weight_decay: 0.0001
+        head_dropout: 0.3
+        epochs: 80
+      - backbone: "vit_b_16"
+        freeze_backbone_epochs: 5
+        unfreeze_mode: "partial"
+        lr_head: 0.0005
+        lr_finetune: 0.00005
+        weight_decay: 0.01
+        head_dropout: 0.3
+        epochs: 80
+    # Shared settings
+    pretrained: true
+    image_size: 224
+    batch_size: 16
+    num_workers: 4
+    device: "cuda"
+    use_weighted_sampler: true
+    label_smoothing: 0.0
+    scheduler: "plateau"
+    plateau_patience: 8
+    plateau_factor: 0.5
+    # Online augmentation
+    aug_rotation: 20
+    aug_brightness: 0.30
+    aug_contrast: 0.30
+    aug_saturation: 0.15
+    aug_hue: 0.04
+    aug_scale_min: 0.70
+    aug_translate: 0.15
+    aug_hflip: false
+    aug_erasing: 0.2
+    # TTA
+    tta_enable: true
+    tta_copies: 15
+
+evaluate:
+  average: "macro"

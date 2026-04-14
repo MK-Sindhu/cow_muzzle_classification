@@ -1,0 +1,24 @@
+
+===== TRAIN SET (1672 samples) =====
+Macro Precision: 1.0000
+Macro Recall:    1.0000
+Macro F1:        1.0000
+Micro P/R/F1:    1.0000
+AUROC:           1.0000
+AUPRC:           1.0000
+
+===== VAL SET (94 samples) =====
+Macro Precision: 0.6425
+Macro Recall:    0.5389
+Macro F1:        0.5630
+Micro P/R/F1:    0.7447
+AUROC:           0.9434
+AUPRC:           0.6468
+
+===== TEST SET (106 samples) =====
+Macro Precision: 0.7899
+Macro Recall:    0.6773
+Macro F1:        0.7036
+Micro P/R/F1:    0.7547
+AUROC:           0.9153
+AUPRC:           0.6904

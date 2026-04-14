@@ -1,0 +1,5 @@
+Path                        Metric            data-v1    ensemble-19class-best    Change
+reports/train_metrics.json  val_macro_f1      0.11507    0.50058                  0.38551
+reports/metrics.json        accuracy          0.27273    0.68868                  0.41595
+reports/metrics.json        macro_f1          0.07498    0.6526                   0.57762
+reports/metrics.json        num_test_samples  -          106                      -

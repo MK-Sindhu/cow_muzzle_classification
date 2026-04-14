@@ -1,0 +1,265 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python src/prepare.py
+    deps:
+    - path: data/raw
+      hash: md5
+      md5: 361e76141c7c8c96ca23c65f642e2d7b.dir
+      size: 290544117
+      nfiles: 1224
+    - path: src/prepare.py
+      hash: md5
+      md5: c5410ffc3387e9d250a9e0f17f0fc7d6
+      size: 8869
+    - path: src/utils.py
+      hash: md5
+      md5: 0aef736b0d4e554dae53049ad6f0c212
+      size: 315
+    params:
+      params.yaml:
+        prepare:
+          image_size: 224
+          min_images_per_class: 3
+          color_mode: rgb
+          processed_version: v3
+          center_crop_ratio: 0.85
+          exclude_classes:
+          - Cattle photos
+          - Merithan Cross
+          - Ongloe Cross
+          - Sindhi Cross
+          - Tharparkar
+          offline_aug:
+            enable: true
+            min_train_per_class: 100
+            rotation: 10
+            brightness: 0.15
+            contrast: 0.15
+            scale_min: 0.85
+            translate: 0.06
+            gaussian_noise_std: 0.01
+        seed: 42
+    outs:
+    - path: data/processed
+      hash: md5
+      md5: 8bfe91a9642ce3ca04614f08b9e6935b.dir
+      size: 25503109
+      nfiles: 1872
+    - path: data/splits/class_counts.json
+      hash: md5
+      md5: 7eab49bb0736f92c69448f257428cfc9
+      size: 266
+    - path: data/splits/label_map.json
+      hash: md5
+      md5: e250616fae7a4e4e9488ff721742ce56
+      size: 256
+    - path: data/splits/split.csv
+      hash: md5
+      md5: 9213b22efeb84692ec0ce429a887415c
+      size: 131655
+    - path: data/splits/split_summary.json
+      hash: md5
+      md5: 9d3adf14f9824de5707483637339736b
+      size: 207
+  transform:
+    cmd: python src/transform.py
+    deps:
+    - path: data/processed
+      hash: md5
+      md5: 8bfe91a9642ce3ca04614f08b9e6935b.dir
+      size: 25503109
+      nfiles: 1872
+    - path: data/splits/label_map.json
+      hash: md5
+      md5: e250616fae7a4e4e9488ff721742ce56
+      size: 256
+    - path: data/splits/split.csv
+      hash: md5
+      md5: 9213b22efeb84692ec0ce429a887415c
+      size: 131655
+    - path: src/transform.py
+      hash: md5
+      md5: 80266ad18670b2a49333d6ec6e1f12a4
+      size: 2521
+    - path: src/utils.py
+      hash: md5
+      md5: 0aef736b0d4e554dae53049ad6f0c212
+      size: 315
+    params:
+      params.yaml:
+        seed: 42
+        train.family: transfer
+        transform:
+          family: transfer
+          hog:
+            orientations: 9
+            pixels_per_cell: 8
+            cells_per_block: 2
+          lbp:
+            radius: 2
+            n_points: 16
+          augmentation:
+            enable: false
+    outs:
+    - path: artifacts/features
+      hash: md5
+      md5: 7599f8e13b64ab771ece4aea3f8b246c.dir
+      size: 65
+      nfiles: 1
+    - path: artifacts/train_dataset
+      hash: md5
+      md5: 27e61f6dcae6010d6cbcebbd2f06dd85.dir
+      size: 129897
+      nfiles: 2
+  train:
+    cmd: python src/train.py
+    deps:
+    - path: artifacts/features
+      hash: md5
+      md5: 7599f8e13b64ab771ece4aea3f8b246c.dir
+      size: 65
+      nfiles: 1
+    - path: artifacts/train_dataset
+      hash: md5
+      md5: 27e61f6dcae6010d6cbcebbd2f06dd85.dir
+      size: 129897
+      nfiles: 2
+    - path: data/splits/label_map.json
+      hash: md5
+      md5: e250616fae7a4e4e9488ff721742ce56
+      size: 256
+    - path: data/splits/split.csv
+      hash: md5
+      md5: 9213b22efeb84692ec0ce429a887415c
+      size: 131655
+    - path: src/train.py
+      hash: md5
+      md5: 0dec312df6b0274b06a8651647798369
+      size: 13436
+    - path: src/utils.py
+      hash: md5
+      md5: 0aef736b0d4e554dae53049ad6f0c212
+      size: 315
+    params:
+      params.yaml:
+        seed: 42
+        train:
+          family: transfer
+          traditional:
+            model: svm
+            C: 10.0
+            kernel: rbf
+            gamma: scale
+          mlp:
+            hidden_dims:
+            - 512
+            - 128
+            dropout: 0.3
+            lr: 0.001
+            batch_size: 32
+            epochs: 30
+          transfer:
+            method: ensemble
+            ensemble_backbones:
+            - backbone: resnet50
+              freeze_backbone_epochs: 3
+              unfreeze_mode: partial
+              lr_head: 0.0005
+              lr_finetune: 0.0005
+              weight_decay: 0.0001
+              head_dropout: 0.3
+              epochs: 80
+            - backbone: vit_b_16
+              freeze_backbone_epochs: 5
+              unfreeze_mode: partial
+              lr_head: 0.0005
+              lr_finetune: 5e-05
+              weight_decay: 0.01
+              head_dropout: 0.3
+              epochs: 80
+            pretrained: true
+            image_size: 224
+            batch_size: 16
+            num_workers: 4
+            device: cuda
+            use_weighted_sampler: true
+            label_smoothing: 0.0
+            scheduler: plateau
+            plateau_patience: 8
+            plateau_factor: 0.5
+            aug_rotation: 20
+            aug_brightness: 0.3
+            aug_contrast: 0.3
+            aug_saturation: 0.15
+            aug_hue: 0.04
+            aug_scale_min: 0.7
+            aug_translate: 0.15
+            aug_hflip: false
+            aug_erasing: 0.2
+            tta_enable: true
+            tta_copies: 15
+    outs:
+    - path: models/model
+      hash: md5
+      md5: bb15e1832da5575b189d84c02ef73a14.dir
+      size: 437760836
+      nfiles: 4
+    - path: reports/history.csv
+      hash: md5
+      md5: c2f897f50d45bc599819d5fbbcc1a58f
+      size: 5137
+    - path: reports/train_metrics.json
+      hash: md5
+      md5: 7abbd1ad741573278ef0adf47daa6ffd
+      size: 40
+  evaluate:
+    cmd: python src/evaluate.py
+    deps:
+    - path: artifacts/features
+      hash: md5
+      md5: 7599f8e13b64ab771ece4aea3f8b246c.dir
+      size: 65
+      nfiles: 1
+    - path: artifacts/train_dataset
+      hash: md5
+      md5: 27e61f6dcae6010d6cbcebbd2f06dd85.dir
+      size: 129897
+      nfiles: 2
+    - path: data/splits/label_map.json
+      hash: md5
+      md5: e250616fae7a4e4e9488ff721742ce56
+      size: 256
+    - path: data/splits/split.csv
+      hash: md5
+      md5: 9213b22efeb84692ec0ce429a887415c
+      size: 131655
+    - path: models/model
+      hash: md5
+      md5: bb15e1832da5575b189d84c02ef73a14.dir
+      size: 437760836
+      nfiles: 4
+    - path: src/evaluate.py
+      hash: md5
+      md5: fe421366d3c2096a8828e0aeb7ad6ff7
+      size: 5868
+    - path: src/utils.py
+      hash: md5
+      md5: 0aef736b0d4e554dae53049ad6f0c212
+      size: 315
+    params:
+      params.yaml:
+        evaluate:
+          average: macro
+        train.family: transfer
+        train.transfer.tta_copies: 15
+        train.transfer.tta_enable: true
+    outs:
+    - path: reports/metrics.json
+      hash: md5
+      md5: 46b11863304b7ab189730d61d6ff100b
+      size: 97
+    - path: reports/per_class_f1.csv
+      hash: md5
+      md5: da8b4538bb34382274dac7f17f3d6b28
+      size: 674

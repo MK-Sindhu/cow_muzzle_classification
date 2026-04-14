@@ -1,0 +1,15 @@
+Path                        Metric            traditional-hog-svm    ensemble-19class-best    Change
+reports/train_metrics.json  val_macro_f1      0.07905                0.50058                  0.42153
+reports/metrics.json        accuracy          0.30631                0.68868                  0.38237
+reports/metrics.json        macro_f1          0.06807                0.6526                   0.58453
+reports/metrics.json        num_test_samples  111                    106                      -5
+Path                        Metric            data-v1    ensemble-19class-best    Change
+reports/metrics.json        accuracy          0.27273    0.68868                  0.41595
+reports/metrics.json        macro_f1          0.07498    0.6526                   0.57762
+reports/metrics.json        num_test_samples  -          106                      -
+reports/train_metrics.json  val_macro_f1      0.11507    0.50058                  0.38551
+Path                        Metric            mlp-hoglbp    ensemble-19class-best    Change
+reports/train_metrics.json  val_macro_f1      0.14488       0.50058                  0.3557
+reports/metrics.json        accuracy          0.21622       0.68868                  0.47246
+reports/metrics.json        macro_f1          0.06692       0.6526                   0.58568
+reports/metrics.json        num_test_samples  111           106                      -5

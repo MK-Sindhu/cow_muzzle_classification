@@ -1,0 +1,4 @@
+[core]
+    remote = storage
+['remote "storage"']
+    url = /home/swapnil/MK_S/dvc-storage/cattle-biometrics

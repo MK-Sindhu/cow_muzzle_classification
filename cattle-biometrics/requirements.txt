@@ -1,0 +1,12 @@
+dvc
+numpy
+pandas
+pillow
+scikit-image
+scikit-learn
+PyYAML
+joblib
+matplotlib
+torch
+torchvision
+tqdm
